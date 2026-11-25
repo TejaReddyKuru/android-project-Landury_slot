@@ -21,11 +21,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.LocalLaundryService
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -61,12 +63,12 @@ fun StudentHomeScreen(
     userBookings: List<Booking>,
     onBookSlotClick: (String?) -> Unit,
     onCancelBooking: (String) -> Unit,
-    onViewAllMachines: () -> Unit
+    onViewAllMachines: () -> Unit,
+    onOpenChatbot: () -> Unit = {}
 ) {
     val totalMachines = machines.size
     val availableCount = machines.count { it.status == Machine.STATUS_AVAILABLE }
     val occupiedCount = machines.count { it.status == Machine.STATUS_OCCUPIED }
-    val maintenanceCount = machines.count { it.status == Machine.STATUS_MAINTENANCE }
 
     val upcomingBooking = userBookings.firstOrNull { it.status == Booking.STATUS_UPCOMING || it.status == Booking.STATUS_ACTIVE }
 
@@ -124,62 +126,85 @@ fun StudentHomeScreen(
                 }
 
                 IconButton(
-                    onClick = { },
+                    onClick = onOpenChatbot,
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface)
+                        .background(PrimaryPurple.copy(alpha = 0.12f))
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Notifications,
-                        contentDescription = "Notifications",
-                        tint = MaterialTheme.colorScheme.onSurface
+                        imageVector = Icons.Filled.SmartToy,
+                        contentDescription = "AI Assistant",
+                        tint = PrimaryPurple
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // Quick Booking Banner Card
+            // AI Assistant Banner Card
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = PrimaryPurple)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .clickable { onOpenChatbot() },
+                colors = CardDefaults.cardColors(containerColor = PrimaryPurple.copy(alpha = 0.12f))
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Text(
-                        text = "Reserve Your Laundry Machine",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Avoid wait times. Book an available slot in advance for your hostel block.",
-                        fontSize = 13.sp,
-                        color = Color.White.copy(alpha = 0.85f)
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    PrimaryButton(
-                        text = "Book a Laundry Slot",
-                        onClick = { onBookSlotClick(null) },
-                        icon = Icons.Filled.ArrowForward,
-                        modifier = Modifier.height(46.dp)
-                    )
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(PrimaryPurple),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.SmartToy,
+                            contentDescription = "AI Assistant",
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "Sloty AI Assistant",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Icon(
+                                imageVector = Icons.Filled.AutoAwesome,
+                                contentDescription = null,
+                                tint = PrimaryPurple,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                        Text(
+                            text = "Check machine slots, stain tips & laundry advice",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // Stats Grid
-            Text(
-                text = "Live Availability Stats",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-
+            // Stats grid
             Row(modifier = Modifier.fillMaxWidth()) {
+                StatCard(
+                    title = "Total",
+                    value = "$totalMachines",
+                    icon = Icons.Filled.LocalLaundryService,
+                    iconBgColor = PrimaryPurple,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
                 StatCard(
                     title = "Available",
                     value = "$availableCount",
@@ -187,7 +212,7 @@ fun StudentHomeScreen(
                     iconBgColor = StatusSuccess,
                     modifier = Modifier.weight(1f)
                 )
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(10.dp))
                 StatCard(
                     title = "Occupied",
                     value = "$occupiedCount",
@@ -197,75 +222,93 @@ fun StudentHomeScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            Row(modifier = Modifier.fillMaxWidth()) {
-                StatCard(
-                    title = "Total Machines",
-                    value = "$totalMachines",
-                    icon = Icons.Filled.LocalLaundryService,
-                    iconBgColor = PrimaryPurple,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                StatCard(
-                    title = "Maintenance",
-                    value = "$maintenanceCount",
-                    icon = Icons.Filled.Build,
-                    iconBgColor = StatusWarning,
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            // Active / Upcoming Reservation section
+            Text(
+                text = "Your Current Reservation",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // Upcoming Booking Section
             if (upcomingBooking != null) {
-                Text(
-                    text = "Your Next Booking",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(10.dp))
                 BookingCard(
                     booking = upcomingBooking,
                     onCancelClick = { onCancelBooking(upcomingBooking.bookingId) }
                 )
-                Spacer(modifier = Modifier.height(24.dp))
+            } else {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "No Active Laundry Reservation",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Reserve a machine slot in advance to skip laundry room waiting lines.",
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        PrimaryButton(
+                            text = "Reserve a Machine Slot",
+                            onClick = { onBookSlotClick(null) }
+                        )
+                    }
+                }
             }
 
-            // Quick Machine List Preview
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Available Machines Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Machines in ${user.hostelBlock.ifEmpty { "Hostel" }}",
+                    text = "Washing Machines",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "See All",
+                    text = "View All",
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     color = PrimaryPurple,
                     modifier = Modifier.clickable { onViewAllMachines() }
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            machines.take(3).forEach { machine ->
-                MachineCard(
-                    machine = machine,
-                    onBookClick = { onBookSlotClick(machine.machineId) }
-                )
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(machines) { machine ->
+                    Box(modifier = Modifier.width(260.dp)) {
+                        MachineCard(
+                            machine = machine,
+                            onBookClick = { onBookSlotClick(machine.machineId) }
+                        )
+                    }
+                }
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }

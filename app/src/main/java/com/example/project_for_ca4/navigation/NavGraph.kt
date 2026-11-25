@@ -36,6 +36,7 @@ import com.example.project_for_ca4.data.model.Machine
 import com.example.project_for_ca4.data.model.User
 import com.example.project_for_ca4.data.repository.AuthRepositoryImpl
 import com.example.project_for_ca4.data.repository.BookingRepositoryImpl
+import com.example.project_for_ca4.data.repository.ChatRepositoryImpl
 import com.example.project_for_ca4.data.repository.MachineRepositoryImpl
 import com.example.project_for_ca4.data.repository.SettingsRepositoryImpl
 import com.example.project_for_ca4.presentation.admin.AdminAnalyticsScreen
@@ -50,6 +51,7 @@ import com.example.project_for_ca4.presentation.auth.RegisterScreen
 import com.example.project_for_ca4.presentation.auth.SplashScreen
 import com.example.project_for_ca4.presentation.student.booking.BookingScreen
 import com.example.project_for_ca4.presentation.student.booking.BookingSuccessScreen
+import com.example.project_for_ca4.presentation.student.chat.ChatbotScreen
 import com.example.project_for_ca4.presentation.student.home.StudentHomeScreen
 import com.example.project_for_ca4.presentation.student.machines.StudentMachinesScreen
 import com.example.project_for_ca4.presentation.student.mybookings.MyBookingsScreen
@@ -60,14 +62,14 @@ import kotlinx.coroutines.launch
 data class BottomNavItem(
     val route: String,
     val title: String,
-    val icon: ImageVector
+    val icon: ImageVector,
 )
 
 val studentNavItems = listOf(
     BottomNavItem(Screen.StudentHome.route, "Home", Icons.Filled.Home),
     BottomNavItem(Screen.StudentMachines.route, "Machines", Icons.Filled.LocalLaundryService),
     BottomNavItem(Screen.MyBookings.route, "My Bookings", Icons.Filled.DateRange),
-    BottomNavItem(Screen.StudentProfile.route, "Profile", Icons.Filled.Person)
+    BottomNavItem(Screen.StudentProfile.route, "Profile", Icons.Filled.Person),
 )
 
 val adminNavItems = listOf(
@@ -75,7 +77,7 @@ val adminNavItems = listOf(
     BottomNavItem(Screen.AdminMachines.route, "Machines", Icons.Filled.LocalLaundryService),
     BottomNavItem(Screen.AdminBookings.route, "Bookings", Icons.Filled.DateRange),
     BottomNavItem(Screen.AdminSettings.route, "Settings", Icons.Filled.Settings),
-    BottomNavItem(Screen.AdminAnalytics.route, "Analytics", Icons.Filled.Analytics)
+    BottomNavItem(Screen.AdminAnalytics.route, "Analytics", Icons.Filled.Analytics),
 )
 
 @Composable
@@ -86,6 +88,7 @@ fun AppNavigation() {
     val machineRepo = remember { MachineRepositoryImpl() }
     val bookingRepo = remember { BookingRepositoryImpl() }
     val settingsRepo = remember { SettingsRepositoryImpl() }
+    val chatRepo = remember { ChatRepositoryImpl() }
 
     val currentUser by authRepo.getCurrentUser().collectAsState(initial = null)
     val machines by machineRepo.getMachines().collectAsState(initial = emptyList())
@@ -115,7 +118,7 @@ fun AppNavigation() {
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = PrimaryPurple,
                                 selectedTextColor = PrimaryPurple,
-                                indicatorColor = PrimaryPurple.copy(alpha = 0.12f)
+                                indicatorColor = PrimaryPurple.copy(alpha = 0.12f),
                             ),
                             onClick = {
                                 navController.navigate(item.route) {
@@ -125,17 +128,17 @@ fun AppNavigation() {
                                     launchSingleTop = true
                                     restoreState = true
                                 }
-                            }
+                            },
                         )
                     }
                 }
             }
-        }
+        },
     ) { innerPadding ->
         NavHost(
             navController = navController,
             startDestination = Screen.Splash.route,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding),
         ) {
             composable(Screen.Splash.route) {
                 SplashScreen(
@@ -155,14 +158,14 @@ fun AppNavigation() {
                                 popUpTo(Screen.Splash.route) { inclusive = true }
                             }
                         }
-                    }
+                    },
                 )
             }
 
             composable(Screen.Onboarding.route) {
                 OnboardingScreen(
                     onGetStarted = { navController.navigate(Screen.Register.route) },
-                    onLoginClick = { navController.navigate(Screen.Login.route) }
+                    onLoginClick = { navController.navigate(Screen.Login.route) },
                 )
             }
 
@@ -183,7 +186,7 @@ fun AppNavigation() {
                         }
                     },
                     onRegisterClick = { navController.navigate(Screen.Register.route) },
-                    onForgotPasswordClick = { navController.navigate(Screen.ForgotPassword.route) }
+                    onForgotPasswordClick = { navController.navigate(Screen.ForgotPassword.route) },
                 )
             }
 
@@ -197,13 +200,13 @@ fun AppNavigation() {
                             popUpTo(Screen.Register.route) { inclusive = true }
                         }
                     },
-                    onLoginClick = { navController.navigate(Screen.Login.route) }
+                    onLoginClick = { navController.navigate(Screen.Login.route) },
                 )
             }
 
             composable(Screen.ForgotPassword.route) {
                 ForgotPasswordScreen(
-                    onBackToLogin = { navController.popBackStack() }
+                    onBackToLogin = { navController.popBackStack() },
                 )
             }
 
@@ -223,7 +226,8 @@ fun AppNavigation() {
                     onCancelBooking = { bookingId ->
                         scope.launch { bookingRepo.cancelBooking(bookingId) }
                     },
-                    onViewAllMachines = { navController.navigate(Screen.StudentMachines.route) }
+                    onViewAllMachines = { navController.navigate(Screen.StudentMachines.route) },
+                    onOpenChatbot = { navController.navigate(Screen.Chatbot.route) },
                 )
             }
 
@@ -233,13 +237,13 @@ fun AppNavigation() {
                     onBookMachine = { mId ->
                         navController.navigate(Screen.Booking.createRoute(mId))
                     },
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
                 )
             }
 
             composable(
                 route = Screen.Booking.route,
-                arguments = listOf(navArgument("machineId") { type = NavType.StringType })
+                arguments = listOf(navArgument("machineId") { type = NavType.StringType }),
             ) { backStackEntry ->
                 val mId = backStackEntry.arguments?.getString("machineId") ?: "WM-01"
                 val selectedMachine = machines.find { it.machineId == mId }
@@ -259,13 +263,13 @@ fun AppNavigation() {
                             popUpTo(Screen.StudentHome.route)
                         }
                     },
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
                 )
             }
 
             composable(
                 route = Screen.BookingSuccess.route,
-                arguments = listOf(navArgument("bookingId") { type = NavType.StringType })
+                arguments = listOf(navArgument("bookingId") { type = NavType.StringType }),
             ) { backStackEntry ->
                 val bId = backStackEntry.arguments?.getString("bookingId") ?: "RES-1001"
                 BookingSuccessScreen(
@@ -279,7 +283,7 @@ fun AppNavigation() {
                         navController.navigate(Screen.StudentHome.route) {
                             popUpTo(Screen.StudentHome.route) { inclusive = true }
                         }
-                    }
+                    },
                 )
             }
 
@@ -293,7 +297,7 @@ fun AppNavigation() {
                         scope.launch { bookingRepo.cancelBooking(bookingId) }
                     },
                     onBookSlotClick = { navController.navigate(Screen.StudentMachines.route) },
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
                 )
             }
 
@@ -316,7 +320,19 @@ fun AppNavigation() {
                             }
                         }
                     },
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
+                )
+            }
+
+            composable(Screen.Chatbot.route) {
+                val studentUser = currentUser ?: User(name = "Student User", role = User.ROLE_STUDENT)
+                val userBookings = allBookings.filter { it.userId == studentUser.uid }
+
+                ChatbotScreen(
+                    chatRepo = chatRepo,
+                    machines = machines,
+                    userBookings = userBookings,
+                    onBackClick = { navController.popBackStack() },
                 )
             }
 
@@ -328,7 +344,7 @@ fun AppNavigation() {
                     onNavigateToMachines = { navController.navigate(Screen.AdminMachines.route) },
                     onNavigateToBookings = { navController.navigate(Screen.AdminBookings.route) },
                     onNavigateToSettings = { navController.navigate(Screen.AdminSettings.route) },
-                    onNavigateToAnalytics = { navController.navigate(Screen.AdminAnalytics.route) }
+                    onNavigateToAnalytics = { navController.navigate(Screen.AdminAnalytics.route) },
                 )
             }
 
@@ -339,7 +355,7 @@ fun AppNavigation() {
                     onUpdateMachine = { m -> scope.launch { machineRepo.updateMachine(m) } },
                     onDeleteMachine = { mId -> scope.launch { machineRepo.deleteMachine(mId) } },
                     onUpdateStatus = { mId, status, msg -> scope.launch { machineRepo.updateMachineStatus(mId, status, msg) } },
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
                 )
             }
 
@@ -347,7 +363,7 @@ fun AppNavigation() {
                 AdminBookingsScreen(
                     bookings = allBookings,
                     onCancelBooking = { bId -> scope.launch { bookingRepo.cancelBooking(bId) } },
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
                 )
             }
 
@@ -355,7 +371,7 @@ fun AppNavigation() {
                 AdminSettingsScreen(
                     config = laundryConfig,
                     onSaveConfig = { cfg -> scope.launch { settingsRepo.updateLaundryConfig(cfg) } },
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
                 )
             }
 
@@ -363,7 +379,7 @@ fun AppNavigation() {
                 AdminAnalyticsScreen(
                     machines = machines,
                     bookings = allBookings,
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
                 )
             }
         }

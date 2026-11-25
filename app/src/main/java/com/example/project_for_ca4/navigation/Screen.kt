@@ -18,6 +18,7 @@ sealed class Screen(val route: String) {
     }
     object MyBookings : Screen("my_bookings")
     object StudentProfile : Screen("student_profile")
+    object Chatbot : Screen("chatbot")
 
     // Admin Routes
     object AdminDashboard : Screen("admin_dashboard")
