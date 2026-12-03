@@ -301,7 +301,7 @@ fun StudentHomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(machines) { machine ->
-                    Box(modifier = Modifier.width(260.dp)) {
+                    Box(modifier = Modifier.width(290.dp)) {
                         MachineCard(
                             machine = machine,
                             onBookClick = { onBookSlotClick(machine.machineId) }
